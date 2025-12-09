@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GraphiQL - Bank Service</title>
+    <style>
+        body {
+            height: 100vh;
+            margin: 0;
+            width: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        #graphiql {
+            height: 100vh;
+        }
+        .topBar {
+            background: #1a1a1a;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .topBar h1 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/graphiql@3.0.10/graphiql.min.css" />
+</head>
+<body>
+<div class="topBar">
+    <h1>🏦 Bank Service - GraphQL API</h1>
+    <span>Spring Boot 3.1.5</span>
+</div>
+<div id="graphiql">Loading...</div>
+
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/graphiql@3.0.10/graphiql.min.js"></script>
+
+<script>
+    const fetcher = GraphiQL.createFetcher({
+        url: '/graphql',
+    });
+
+    const defaultQuery = `# Bienvenue sur l'API GraphQL Bank Service!
+# Exemples de requêtes :
+
+# 1. Récupérer tous les clients
+query GetAllCustomers {
+  customers {
+    username
+    identityRef
+    firstname
+    lastname
+  }
+}
+
+# 2. Récupérer un client par identité
+query GetCustomerByIdentity {
+  customerByIdentity(identity: "ID123") {
+    username
+    firstname
+    lastname
+  }
+}
+
+# 3. Récupérer tous les comptes bancaires
+query GetAllBankAccounts {
+  bankAccounts {
+    rib
+    amount
+    createdAt
+    accountStatus
+    customer {
+      username
+      firstname
+      lastname
+    }
+  }
+}
+
+# 4. Créer un nouveau client (Mutation)
+mutation CreateCustomer {
+  createCustomer(dto: {
+    username: "john.doe"
+    identityRef: "ID123"
+    firstname: "John"
+    lastname: "Doe"
+  }) {
+    message
+    username
+    identityRef
+    firstname
+    lastname
+  }
+}
+
+# 5. Ajouter un compte bancaire (Mutation)
+mutation AddBankAccount {
+  addBankAccount(dto: {
+    rib: "RIB123456789"
+    amount: 1000.0
+    customerIdentityRef: "ID123"
+  }) {
+    message
+    rib
+    amount
+    accountStatus
+    customer {
+      username
+      firstname
+    }
+  }
+}
+
+# 6. Effectuer un virement (Mutation)
+mutation WiredTransfer {
+  addWirerTransfer(dto: {
+    ribFrom: "RIB123456789"
+    ribTo: "RIB987654321"
+    amount: 100.0
+    username: "john.doe"
+  }) {
+    message
+    transactionFrom {
+      amount
+      transactionType
+    }
+    transactionTo {
+      amount
+      transactionType
+    }
+  }
+}
+
+# 7. Récupérer les transactions
+query GetTransactions {
+  getTransactions(dto: {
+    rib: "RIB123456789"
+    dateFrom: "2024-01-01 00:00:00"
+    dateTo: "2024-12-31 23:59:59"
+  }) {
+    createdAt
+    transactionType
+    amount
+    bankAccount {
+      rib
+    }
+    user {
+      username
+      firstname
+      lastname
+    }
+  }
+}
+`;
+
+    ReactDOM.render(
+        React.createElement(GraphiQL, {
+            fetcher: fetcher,
+            defaultQuery: defaultQuery,
+            defaultEditorToolsVisibility: true,
+        }),
+        document.getElementById('graphiql'),
+    );
+</script>
+</body>
+</html>
